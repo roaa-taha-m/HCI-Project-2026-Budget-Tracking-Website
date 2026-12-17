@@ -1,7 +1,9 @@
 import { Component, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { BudgetService } from '../../core/services/budget.service'; 
+import { BudgetService } from '../../core/services/budget.service';
+import { ExpenseService } from '../../core/services/expense.service';
 import { Budget } from '../../core/models/budget.model';
+import { Expense } from '../../core/models/expense.model';
 
 @Component({
   selector: 'app-budgets',
@@ -11,9 +13,13 @@ import { Budget } from '../../core/models/budget.model';
 export class Budgets {
   private fb = inject(FormBuilder);
   public budgetService = inject(BudgetService);
+  public expenseService = inject(ExpenseService);
 
   budget$ = this.budgetService.budget$;
+  expense$ = this.expenseService.expenses$;
+
   budgets: Budget[] = [];
+  expenses: Expense[] = [];
 
   categoryOptions = ['Housing', 'Food', 'Transport', 'Fun', 'Other', 'Health', 'Education', 'Savings', 'Shopping', 'Bills'];
   form: FormGroup;
@@ -28,6 +34,17 @@ export class Budgets {
     this.budget$.subscribe(data => {
       this.budgets = data;
     });
+
+    this.expense$.subscribe(data => {
+      this.expenses = data;
+    });
+  }
+
+  /** Sum of all expenses in a given category */
+  spentFor(category: string): number {
+    return this.expenses
+      .filter(e => e.category === category)
+      .reduce((sum, e) => sum + Number(e.amount), 0);
   }
 
   get totalLimit(): number {
@@ -35,7 +52,7 @@ export class Budgets {
   }
 
   get totalSpent(): number {
-    return this.budgets.reduce((sum, b) => sum + 0, 0); 
+    return this.budgets.reduce((sum, b) => sum + this.spentFor(b.category), 0);
   }
 
   get remaining(): number {
@@ -47,12 +64,12 @@ export class Budgets {
   }
 
   percent(b: Budget): number {
-    const spent = 0; 
+    const spent = this.spentFor(b.category);
     return Math.min(100, Math.round((spent / b.limit) * 100));
   }
 
   status(b: Budget): 'ok' | 'warn' | 'over' {
-    const spent = 0; 
+    const spent = this.spentFor(b.category);
     const ratio = spent / b.limit;
     if (ratio > 1) return 'over';
     if (ratio >= 0.85) return 'warn';
@@ -74,20 +91,19 @@ export class Budgets {
       this.form.markAllAsTouched();
       return;
     }
-    
+
     const newBudget: Budget = {
       category: this.form.value.category,
       limit: Number(this.form.value.limit),
       month: new Date().toISOString().slice(0, 7)
     };
-    
+
     this.budgetService.add(newBudget).then(() => {
       this.form.reset({ category: this.categoryOptions[0], limit: null, repeat: false });
     });
   }
 
   remove(b: Budget) {
-    // We check if b.id exists first to satisfy TypeScript
     if (b.id) {
       this.budgetService.delete(b.id);
     }

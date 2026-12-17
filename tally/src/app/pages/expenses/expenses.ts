@@ -12,7 +12,7 @@ export class Expenses {
   private fb = inject(FormBuilder);
   public expenseService = inject(ExpenseService);
 
-  categories = ['Food', 'Housing', 'Transport', 'Fun', 'Other', 'Utilities', 'Health'];
+  categories = ['Housing', 'Food', 'Transport', 'Fun', 'Other', 'Health', 'Education', 'Savings', 'Shopping', 'Bills'];
 
  
   expense$ = this.expenseService.expenses$;

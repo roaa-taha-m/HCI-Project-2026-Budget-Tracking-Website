@@ -7,9 +7,7 @@
     <strong>November 2026</strong>
   </header>
 
-  
   @if (budget$ | async; as budgetsList) {
-    
     <section class="card row" aria-label="Budget summary">
       <div class="stack grow-2"><span class="page-sub">Total budget</span><span class="value">{{ totalLimit | currency: 'USD' : 'symbol' : '1.0-0' }}</span></div>
       <div class="stack grow-2"><span class="page-sub">Spent so far</span><span class="value expense">{{ totalSpent | currency: 'USD' : 'symbol' : '1.0-0' }}</span></div>
@@ -22,8 +20,6 @@
 
     <div class="row">
       <section class="grow-3 stack" aria-label="Category budgets">
-        
-        <!-- Here we loop over budgetsList instead of budgets -->
         @for (b of budgetsList; track b.id) {
           <article class="card stack">
             <div class="between">
@@ -32,8 +28,8 @@
             </div>
             <div class="progress"><div [ngClass]="status(b)" [style.width.%]="percent(b)"></div></div>
             <div class="between">
-              <span>{{ 0 | currency: 'USD' : 'symbol' : '1.0-0' }} of {{ b.limit | currency: 'USD' : 'symbol' : '1.0-0' }}</span>
-              <span>{{ b.limit | currency: 'USD' : 'symbol' : '1.0-0' }} left</span>
+              <span>{{ spentFor(b.category) | currency: 'USD' : 'symbol' : '1.0-0' }} of {{ b.limit | currency: 'USD' : 'symbol' : '1.0-0' }}</span>
+              <span>{{ (b.limit - spentFor(b.category)) | currency: 'USD' : 'symbol' : '1.0-0' }} left</span>
             </div>
             <div class="actions">
               <button type="button" class="link-btn danger" (click)="remove(b)">Delete</button>
